@@ -75,7 +75,6 @@ RUN set -eux; \
     apt-get update; \
     apt-get install -y --no-install-recommends \
         xz-utils \
-        nim \
         groovy \
         racket \
         elixir \
@@ -105,7 +104,11 @@ RUN set -eux; \
     curl -fL https://github.com/oven-sh/bun/releases/latest/download/bun-linux-x64.zip -o /tmp/bun.zip; \
     unzip /tmp/bun.zip -d /opt/bun; \
     rm /tmp/bun.zip; \
-    ln -sf /opt/bun/bun-linux-x64/bun /usr/local/bin/bun
+    ln -sf /opt/bun/bun-linux-x64/bun /usr/local/bin/bun; \
+    curl -fsSL https://nim-lang.org/download/nim-2.0.8-linux_x64.tar.xz -o /tmp/nim.tar.xz; \
+    tar -xJf /tmp/nim.tar.xz -C /opt; \
+    rm /tmp/nim.tar.xz; \
+    ln -sf /opt/nim-2.0.8/bin/nim /usr/local/bin/nim
 
 # Install official patched Ruby 3.3.14 from source
 RUN set -eux; \
