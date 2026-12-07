@@ -176,6 +176,48 @@ export class CodeRunnerService {
       case 'julia':
         runCmd = 'echo $CODE_B64 | base64 -d > main.jl && julia main.jl';
         break;
+      case 'zig':
+        runCmd = 'echo $CODE_B64 | base64 -d > main.zig && zig run main.zig';
+        break;
+      case 'nim':
+        runCmd = 'echo $CODE_B64 | base64 -d > main.nim && nim compile --run --hints:off main.nim';
+        break;
+      case 'crystal':
+        runCmd = 'echo $CODE_B64 | base64 -d > main.cr && crystal run main.cr';
+        break;
+      case 'groovy':
+        runCmd = 'echo $CODE_B64 | base64 -d > main.groovy && groovy main.groovy';
+        break;
+      case 'racket':
+        runCmd = 'echo $CODE_B64 | base64 -d > main.rkt && racket main.rkt';
+        break;
+      case 'elixir':
+        runCmd = 'echo $CODE_B64 | base64 -d > main.exs && elixir main.exs';
+        break;
+      case 'erlang':
+        runCmd = 'echo $CODE_B64 | base64 -d > main.erl && escript main.erl';
+        break;
+      case 'deno':
+        runCmd = 'echo $CODE_B64 | base64 -d > main.ts && deno run main.ts';
+        break;
+      case 'bun':
+        runCmd = 'echo $CODE_B64 | base64 -d > main.ts && bun run main.ts';
+        break;
+      case 'tcl':
+        runCmd = 'echo $CODE_B64 | base64 -d > main.tcl && tclsh main.tcl';
+        break;
+      case 'awk':
+        runCmd = 'echo $CODE_B64 | base64 -d > main.awk && awk -f main.awk';
+        break;
+      case 'fortran':
+        runCmd = 'echo $CODE_B64 | base64 -d > main.f90 && gfortran main.f90 -o main.out && ./main.out';
+        break;
+      case 'nasm':
+        runCmd = 'echo $CODE_B64 | base64 -d > main.asm && nasm -f elf64 main.asm -o main.o && ld main.o -o main.out && ./main.out';
+        break;
+      case 'prolog':
+        runCmd = 'echo $CODE_B64 | base64 -d > main.pl && swipl -q -f main.pl -g main -t halt';
+        break;
       default:
         return { stdout: '', stderr: `Unsupported language in Docker: ${lang}` };
     }
@@ -496,6 +538,129 @@ export class CodeRunnerService {
           fs.writeFileSync(srcPath, code);
 
           const run = await executeProcess('julia', ['main.jl'], runDir, input, 15000);
+          if (run.timedOut) return { stdout: '', stderr: '⏱  Execution Timed Out (15s)' };
+          return { stdout: run.stdout, stderr: run.stderr };
+        }
+
+        case 'zig': {
+          const srcPath = path.join(runDir, 'main.zig');
+          fs.writeFileSync(srcPath, code);
+          const run = await executeProcess('zig', ['run', 'main.zig'], runDir, input, 30000);
+          if (run.timedOut) return { stdout: '', stderr: '⏱  Execution Timed Out (30s)' };
+          return { stdout: run.stdout, stderr: run.stderr };
+        }
+
+        case 'nim': {
+          const srcPath = path.join(runDir, 'main.nim');
+          fs.writeFileSync(srcPath, code);
+          const run = await executeProcess('nim', ['compile', '--run', '--hints:off', 'main.nim'], runDir, input, 30000);
+          if (run.timedOut) return { stdout: '', stderr: '⏱  Execution Timed Out (30s)' };
+          return { stdout: run.stdout, stderr: run.stderr };
+        }
+
+        case 'crystal': {
+          const srcPath = path.join(runDir, 'main.cr');
+          fs.writeFileSync(srcPath, code);
+          const run = await executeProcess('crystal', ['run', 'main.cr'], runDir, input, 30000);
+          if (run.timedOut) return { stdout: '', stderr: '⏱  Execution Timed Out (30s)' };
+          return { stdout: run.stdout, stderr: run.stderr };
+        }
+
+        case 'groovy': {
+          const srcPath = path.join(runDir, 'main.groovy');
+          fs.writeFileSync(srcPath, code);
+          const run = await executeProcess('groovy', ['main.groovy'], runDir, input, 20000);
+          if (run.timedOut) return { stdout: '', stderr: '⏱  Execution Timed Out (20s)' };
+          return { stdout: run.stdout, stderr: run.stderr };
+        }
+
+        case 'racket': {
+          const srcPath = path.join(runDir, 'main.rkt');
+          fs.writeFileSync(srcPath, code);
+          const run = await executeProcess('racket', ['main.rkt'], runDir, input, 15000);
+          if (run.timedOut) return { stdout: '', stderr: '⏱  Execution Timed Out (15s)' };
+          return { stdout: run.stdout, stderr: run.stderr };
+        }
+
+        case 'elixir': {
+          const srcPath = path.join(runDir, 'main.exs');
+          fs.writeFileSync(srcPath, code);
+          const run = await executeProcess('elixir', ['main.exs'], runDir, input, 15000);
+          if (run.timedOut) return { stdout: '', stderr: '⏱  Execution Timed Out (15s)' };
+          return { stdout: run.stdout, stderr: run.stderr };
+        }
+
+        case 'erlang': {
+          const srcPath = path.join(runDir, 'main.erl');
+          fs.writeFileSync(srcPath, code);
+          const run = await executeProcess('escript', ['main.erl'], runDir, input, 15000);
+          if (run.timedOut) return { stdout: '', stderr: '⏱  Execution Timed Out (15s)' };
+          return { stdout: run.stdout, stderr: run.stderr };
+        }
+
+        case 'deno': {
+          const srcPath = path.join(runDir, 'main.ts');
+          fs.writeFileSync(srcPath, code);
+          const run = await executeProcess('deno', ['run', 'main.ts'], runDir, input, 15000);
+          if (run.timedOut) return { stdout: '', stderr: '⏱  Execution Timed Out (15s)' };
+          return { stdout: run.stdout, stderr: run.stderr };
+        }
+
+        case 'bun': {
+          const srcPath = path.join(runDir, 'main.ts');
+          fs.writeFileSync(srcPath, code);
+          const run = await executeProcess('bun', ['run', 'main.ts'], runDir, input, 15000);
+          if (run.timedOut) return { stdout: '', stderr: '⏱  Execution Timed Out (15s)' };
+          return { stdout: run.stdout, stderr: run.stderr };
+        }
+
+        case 'tcl': {
+          const srcPath = path.join(runDir, 'main.tcl');
+          fs.writeFileSync(srcPath, code);
+          const run = await executeProcess('tclsh', ['main.tcl'], runDir, input, 15000);
+          if (run.timedOut) return { stdout: '', stderr: '⏱  Execution Timed Out (15s)' };
+          return { stdout: run.stdout, stderr: run.stderr };
+        }
+
+        case 'awk': {
+          const srcPath = path.join(runDir, 'main.awk');
+          fs.writeFileSync(srcPath, code);
+          const run = await executeProcess('awk', ['-f', 'main.awk'], runDir, input, 15000);
+          if (run.timedOut) return { stdout: '', stderr: '⏱  Execution Timed Out (15s)' };
+          return { stdout: run.stdout, stderr: run.stderr };
+        }
+
+        case 'fortran': {
+          const srcPath = path.join(runDir, 'main.f90');
+          const outPath = path.join(runDir, 'main.out');
+          fs.writeFileSync(srcPath, code);
+          const comp = await executeProcess('gfortran', [srcPath, '-o', outPath], runDir, '', 15000);
+          if (comp.timedOut) return { stdout: '', stderr: '⏱  Compilation Timed Out (15s)' };
+          if (comp.code !== 0) return { stdout: comp.stdout, stderr: comp.stderr };
+          const run = await executeProcess(outPath, [], runDir, input, 15000);
+          if (run.timedOut) return { stdout: '', stderr: '⏱  Execution Timed Out (15s)' };
+          return { stdout: run.stdout, stderr: run.stderr };
+        }
+
+        case 'nasm': {
+          const srcPath = path.join(runDir, 'main.asm');
+          const objPath = path.join(runDir, 'main.o');
+          const outPath = path.join(runDir, 'main.out');
+          fs.writeFileSync(srcPath, code);
+          const asm = await executeProcess('nasm', ['-f', 'elf64', srcPath, '-o', objPath], runDir, '', 15000);
+          if (asm.timedOut) return { stdout: '', stderr: '⏱  Assembly Timed Out (15s)' };
+          if (asm.code !== 0) return { stdout: asm.stdout, stderr: asm.stderr };
+          const link = await executeProcess('ld', [objPath, '-o', outPath], runDir, '', 15000);
+          if (link.code !== 0) return { stdout: link.stdout, stderr: link.stderr };
+          const run = await executeProcess(outPath, [], runDir, input, 15000);
+          if (run.timedOut) return { stdout: '', stderr: '⏱  Execution Timed Out (15s)' };
+          return { stdout: run.stdout, stderr: run.stderr };
+        }
+
+        case 'prolog': {
+          const srcPath = path.join(runDir, 'main.pl');
+          fs.writeFileSync(srcPath, code);
+          const run = await executeProcess('swipl', ['-q', '-f', 'main.pl', '-g', 'main', '-t', 'halt'], runDir, input, 15000);
           if (run.timedOut) return { stdout: '', stderr: '⏱  Execution Timed Out (15s)' };
           return { stdout: run.stdout, stderr: run.stderr };
         }

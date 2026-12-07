@@ -38,7 +38,17 @@ RUN set -eux; \
         zlib1g-dev \
         libffi-dev \
         libgdbm-dev \
-        libncurses-dev; \
+        libncurses-dev \
+        nim \
+        groovy \
+        racket \
+        elixir \
+        erlang \
+        tcl \
+        gawk \
+        gfortran \
+        nasm \
+        swi-prolog; \
     ln -sf /usr/bin/lua5.4 /usr/local/bin/lua; \
     curl -fsSL https://deb.nodesource.com/setup_20.x -o /tmp/nodesource_setup.sh; \
     bash /tmp/nodesource_setup.sh; \
@@ -67,6 +77,22 @@ RUN set -eux; \
     rm /tmp/swift.tar.gz; \
     ln -sf /opt/swift-5.10.1-RELEASE-ubuntu22.04/usr/bin/swift /usr/local/bin/swift; \
     ln -sf /opt/swift-5.10.1-RELEASE-ubuntu22.04/usr/bin/swiftc /usr/local/bin/swiftc; \
+    curl -fsSL https://ziglang.org/download/0.13.0/zig-linux-x86_64-0.13.0.tar.xz -o /tmp/zig.tar.xz; \
+    tar -xJf /tmp/zig.tar.xz -C /opt; \
+    rm /tmp/zig.tar.xz; \
+    ln -sf /opt/zig-linux-x86_64-0.13.0/zig /usr/local/bin/zig; \
+    curl -fL https://github.com/crystal-lang/crystal/releases/download/1.13.3/crystal-1.13.3-1-linux-x86_64.tar.gz -o /tmp/crystal.tar.gz; \
+    tar -xzf /tmp/crystal.tar.gz -C /opt; \
+    rm /tmp/crystal.tar.gz; \
+    ln -sf /opt/crystal-1.13.3-1/bin/crystal /usr/local/bin/crystal; \
+    curl -fL https://github.com/denoland/deno/releases/latest/download/deno-x86_64-unknown-linux-gnu.zip -o /tmp/deno.zip; \
+    unzip /tmp/deno.zip -d /usr/local/bin; \
+    rm /tmp/deno.zip; \
+    chmod +x /usr/local/bin/deno; \
+    curl -fL https://github.com/oven-sh/bun/releases/latest/download/bun-linux-x64.zip -o /tmp/bun.zip; \
+    unzip /tmp/bun.zip -d /opt/bun; \
+    rm /tmp/bun.zip; \
+    ln -sf /opt/bun/bun-linux-x64/bun /usr/local/bin/bun; \
     apt-get clean; \
     rm -rf /var/lib/apt/lists/*
 
