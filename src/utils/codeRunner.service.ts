@@ -545,8 +545,8 @@ export class CodeRunnerService {
         case 'zig': {
           const srcPath = path.join(runDir, 'main.zig');
           fs.writeFileSync(srcPath, code);
-          const run = await executeProcess('zig', ['run', 'main.zig'], runDir, input, 30000);
-          if (run.timedOut) return { stdout: '', stderr: '⏱  Execution Timed Out (30s)' };
+          const run = await executeProcess('zig', ['run', 'main.zig'], runDir, input, 45000);
+          if (run.timedOut) return { stdout: '', stderr: '⏱  Execution Timed Out (45s)' };
           return { stdout: run.stdout, stderr: run.stderr };
         }
 
@@ -561,8 +561,8 @@ export class CodeRunnerService {
         case 'crystal': {
           const srcPath = path.join(runDir, 'main.cr');
           fs.writeFileSync(srcPath, code);
-          const run = await executeProcess('crystal', ['run', 'main.cr'], runDir, input, 30000);
-          if (run.timedOut) return { stdout: '', stderr: '⏱  Execution Timed Out (30s)' };
+          const run = await executeProcess('crystal', ['run', 'main.cr'], runDir, input, 45000);
+          if (run.timedOut) return { stdout: '', stderr: '⏱  Execution Timed Out (45s)' };
           return { stdout: run.stdout, stderr: run.stderr };
         }
 

@@ -128,6 +128,7 @@ RUN set -eux; \
 
 # Environment configuration
 ENV PATH="/usr/local/bin:/opt/swift-5.10.1-RELEASE-ubuntu22.04/usr/bin:${PATH}" \
+    JAVA_HOME="/usr/lib/jvm/java-17-openjdk-amd64" \
     DOTNET_CLI_TELEMETRY_OPTOUT=1 \
     DOTNET_NOLOGO=1 \
     DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1 \
@@ -150,6 +151,8 @@ RUN set -eux; \
     (echo 'object Main extends App { println("warm") }' > /tmp/warm.scala && scala /tmp/warm.scala || true); \
     (echo 'println("warm")' > /tmp/warm.jl && julia /tmp/warm.jl || true); \
     (echo 'print("warm")' > /tmp/warm.swift && swift /tmp/warm.swift || true); \
+    (echo 'const std = @import("std"); pub fn main() !void { std.debug.print("warm\n", .{}); }' > /tmp/warm.zig && zig run /tmp/warm.zig || true); \
+    (echo 'puts "warm"' > /tmp/warm.cr && crystal run /tmp/warm.cr || true); \
     rm -rf /tmp/warm*; \
     chmod 1777 /tmp
 
