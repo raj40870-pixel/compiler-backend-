@@ -83,7 +83,11 @@ RUN set -eux; \
         gawk \
         gfortran \
         nasm \
-        swi-prolog; \
+        swi-prolog \
+        pkg-config \
+        libpcre2-dev \
+        libevent-dev \
+        libgc-dev; \
     apt-get clean; \
     rm -rf /var/lib/apt/lists/*
 
