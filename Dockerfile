@@ -38,17 +38,7 @@ RUN set -eux; \
         zlib1g-dev \
         libffi-dev \
         libgdbm-dev \
-        libncurses-dev \
-        nim \
-        groovy \
-        racket \
-        elixir \
-        erlang \
-        tcl \
-        gawk \
-        gfortran \
-        nasm \
-        swi-prolog; \
+        libncurses-dev; \
     ln -sf /usr/bin/lua5.4 /usr/local/bin/lua; \
     curl -fsSL https://deb.nodesource.com/setup_20.x -o /tmp/nodesource_setup.sh; \
     bash /tmp/nodesource_setup.sh; \
@@ -77,6 +67,29 @@ RUN set -eux; \
     rm /tmp/swift.tar.gz; \
     ln -sf /opt/swift-5.10.1-RELEASE-ubuntu22.04/usr/bin/swift /usr/local/bin/swift; \
     ln -sf /opt/swift-5.10.1-RELEASE-ubuntu22.04/usr/bin/swiftc /usr/local/bin/swiftc; \
+    apt-get clean; \
+    rm -rf /var/lib/apt/lists/*
+
+# Install additional TermCode languages (apt)
+RUN set -eux; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends \
+        xz-utils \
+        nim \
+        groovy \
+        racket \
+        elixir \
+        erlang \
+        tcl \
+        gawk \
+        gfortran \
+        nasm \
+        swi-prolog; \
+    apt-get clean; \
+    rm -rf /var/lib/apt/lists/*
+
+# Install Zig, Crystal, Deno, Bun
+RUN set -eux; \
     curl -fsSL https://ziglang.org/download/0.13.0/zig-linux-x86_64-0.13.0.tar.xz -o /tmp/zig.tar.xz; \
     tar -xJf /tmp/zig.tar.xz -C /opt; \
     rm /tmp/zig.tar.xz; \
@@ -92,9 +105,7 @@ RUN set -eux; \
     curl -fL https://github.com/oven-sh/bun/releases/latest/download/bun-linux-x64.zip -o /tmp/bun.zip; \
     unzip /tmp/bun.zip -d /opt/bun; \
     rm /tmp/bun.zip; \
-    ln -sf /opt/bun/bun-linux-x64/bun /usr/local/bin/bun; \
-    apt-get clean; \
-    rm -rf /var/lib/apt/lists/*
+    ln -sf /opt/bun/bun-linux-x64/bun /usr/local/bin/bun
 
 # Install official patched Ruby 3.3.14 from source
 RUN set -eux; \
