@@ -246,6 +246,48 @@ function handleWsConnection(ws) {
                         case 'julia':
                             runCmd = 'echo $CODE_B64 | base64 -d > main.jl && julia main.jl';
                             break;
+                        case 'zig':
+                            runCmd = 'echo $CODE_B64 | base64 -d > main.zig && zig run main.zig';
+                            break;
+                        case 'nim':
+                            runCmd = 'echo $CODE_B64 | base64 -d > main.nim && nim compile --run --hints:off main.nim';
+                            break;
+                        case 'crystal':
+                            runCmd = 'echo $CODE_B64 | base64 -d > main.cr && crystal run main.cr';
+                            break;
+                        case 'groovy':
+                            runCmd = 'echo $CODE_B64 | base64 -d > main.groovy && groovy main.groovy';
+                            break;
+                        case 'racket':
+                            runCmd = 'echo $CODE_B64 | base64 -d > main.rkt && racket main.rkt';
+                            break;
+                        case 'elixir':
+                            runCmd = 'echo $CODE_B64 | base64 -d > main.exs && elixir main.exs';
+                            break;
+                        case 'erlang':
+                            runCmd = 'echo $CODE_B64 | base64 -d > main.erl && escript main.erl';
+                            break;
+                        case 'deno':
+                            runCmd = 'echo $CODE_B64 | base64 -d > main.ts && deno run main.ts';
+                            break;
+                        case 'bun':
+                            runCmd = 'echo $CODE_B64 | base64 -d > main.ts && bun run main.ts';
+                            break;
+                        case 'tcl':
+                            runCmd = 'echo $CODE_B64 | base64 -d > main.tcl && tclsh main.tcl';
+                            break;
+                        case 'awk':
+                            runCmd = 'echo $CODE_B64 | base64 -d > main.awk && awk -f main.awk';
+                            break;
+                        case 'fortran':
+                            runCmd = 'echo $CODE_B64 | base64 -d > main.f90 && gfortran main.f90 -o main.out && ./main.out';
+                            break;
+                        case 'nasm':
+                            runCmd = 'echo $CODE_B64 | base64 -d > main.asm && nasm -f elf64 main.asm -o main.o && ld main.o -o main.out && ./main.out';
+                            break;
+                        case 'prolog':
+                            runCmd = 'echo $CODE_B64 | base64 -d > main.pl && swipl -q -f main.pl -g main -t halt';
+                            break;
                         default:
                             send('stderr', `Unsupported language: ${language}\r\n`);
                             send('exit', 1);
@@ -549,6 +591,149 @@ function handleWsConnection(ws) {
                         const src = path_1.default.join(runDir, 'main.jl');
                         fs_1.default.writeFileSync(src, code);
                         startProcess('julia', ['main.jl'], runDir);
+                        break;
+                    }
+                    case 'zig': {
+                        if (!(0, runnerHelper_1.compilerExists)('zig')) {
+                            notInstalled('Zig', 'Download from https://ziglang.org/download/');
+                            return;
+                        }
+                        const src = path_1.default.join(runDir, 'main.zig');
+                        fs_1.default.writeFileSync(src, code);
+                        startProcess('zig', ['run', 'main.zig'], runDir);
+                        break;
+                    }
+                    case 'nim': {
+                        if (!(0, runnerHelper_1.compilerExists)('nim')) {
+                            notInstalled('Nim', 'Install nim');
+                            return;
+                        }
+                        const src = path_1.default.join(runDir, 'main.nim');
+                        fs_1.default.writeFileSync(src, code);
+                        startProcess('nim', ['compile', '--run', '--hints:off', 'main.nim'], runDir);
+                        break;
+                    }
+                    case 'crystal': {
+                        if (!(0, runnerHelper_1.compilerExists)('crystal')) {
+                            notInstalled('Crystal', 'Install crystal');
+                            return;
+                        }
+                        const src = path_1.default.join(runDir, 'main.cr');
+                        fs_1.default.writeFileSync(src, code);
+                        startProcess('crystal', ['run', 'main.cr'], runDir);
+                        break;
+                    }
+                    case 'groovy': {
+                        if (!(0, runnerHelper_1.compilerExists)('groovy')) {
+                            notInstalled('Groovy', 'Install groovy');
+                            return;
+                        }
+                        const src = path_1.default.join(runDir, 'main.groovy');
+                        fs_1.default.writeFileSync(src, code);
+                        startProcess('groovy', ['main.groovy'], runDir);
+                        break;
+                    }
+                    case 'racket': {
+                        if (!(0, runnerHelper_1.compilerExists)('racket')) {
+                            notInstalled('Racket', 'Install racket');
+                            return;
+                        }
+                        const src = path_1.default.join(runDir, 'main.rkt');
+                        fs_1.default.writeFileSync(src, code);
+                        startProcess('racket', ['main.rkt'], runDir);
+                        break;
+                    }
+                    case 'elixir': {
+                        if (!(0, runnerHelper_1.compilerExists)('elixir')) {
+                            notInstalled('Elixir', 'Install elixir');
+                            return;
+                        }
+                        const src = path_1.default.join(runDir, 'main.exs');
+                        fs_1.default.writeFileSync(src, code);
+                        startProcess('elixir', ['main.exs'], runDir);
+                        break;
+                    }
+                    case 'erlang': {
+                        if (!(0, runnerHelper_1.compilerExists)('escript')) {
+                            notInstalled('Erlang', 'Install erlang');
+                            return;
+                        }
+                        const src = path_1.default.join(runDir, 'main.erl');
+                        fs_1.default.writeFileSync(src, code);
+                        startProcess('escript', ['main.erl'], runDir);
+                        break;
+                    }
+                    case 'deno': {
+                        if (!(0, runnerHelper_1.compilerExists)('deno')) {
+                            notInstalled('Deno', 'Install deno');
+                            return;
+                        }
+                        const src = path_1.default.join(runDir, 'main.ts');
+                        fs_1.default.writeFileSync(src, code);
+                        startProcess('deno', ['run', 'main.ts'], runDir);
+                        break;
+                    }
+                    case 'bun': {
+                        if (!(0, runnerHelper_1.compilerExists)('bun')) {
+                            notInstalled('Bun', 'Install bun');
+                            return;
+                        }
+                        const src = path_1.default.join(runDir, 'main.ts');
+                        fs_1.default.writeFileSync(src, code);
+                        startProcess('bun', ['run', 'main.ts'], runDir);
+                        break;
+                    }
+                    case 'tcl': {
+                        if (!(0, runnerHelper_1.compilerExists)('tclsh')) {
+                            notInstalled('Tcl', 'Install tcl');
+                            return;
+                        }
+                        const src = path_1.default.join(runDir, 'main.tcl');
+                        fs_1.default.writeFileSync(src, code);
+                        startProcess('tclsh', ['main.tcl'], runDir);
+                        break;
+                    }
+                    case 'awk': {
+                        if (!(0, runnerHelper_1.compilerExists)('awk')) {
+                            notInstalled('AWK', 'Install gawk');
+                            return;
+                        }
+                        const src = path_1.default.join(runDir, 'main.awk');
+                        fs_1.default.writeFileSync(src, code);
+                        startProcess('awk', ['-f', 'main.awk'], runDir);
+                        break;
+                    }
+                    case 'fortran': {
+                        if (!(0, runnerHelper_1.compilerExists)('gfortran')) {
+                            notInstalled('Fortran', 'Install gfortran');
+                            return;
+                        }
+                        const src = path_1.default.join(runDir, 'main.f90');
+                        const out = path_1.default.join(runDir, 'main.out');
+                        fs_1.default.writeFileSync(src, code);
+                        startProcess('sh', ['-c', `gfortran "${src}" -o "${out}" && "${out}"`], runDir);
+                        break;
+                    }
+                    case 'nasm': {
+                        if (!(0, runnerHelper_1.compilerExists)('nasm')) {
+                            notInstalled('NASM', 'Install nasm');
+                            return;
+                        }
+                        const src = path_1.default.join(runDir, 'main.asm');
+                        const obj = path_1.default.join(runDir, 'main.o');
+                        const out = path_1.default.join(runDir, 'main.out');
+                        fs_1.default.writeFileSync(src, code);
+                        startProcess('sh', ['-c', `nasm -f elf64 "${src}" -o "${obj}" && ld "${obj}" -o "${out}" && "${out}"`], runDir);
+                        break;
+                    }
+                    case 'prolog': {
+                        if (!(0, runnerHelper_1.compilerExists)('swipl')) {
+                            notInstalled('Prolog', 'Install swi-prolog');
+                            return;
+                        }
+                        const src = path_1.default.join(runDir, 'main.pl');
+                        fs_1.default.writeFileSync(src, code);
+                        startProcess('swipl', ['-q', '-f', 'main.pl', '-g', 'main', '-t', 'halt'], runDir);
                         break;
                     }
                     default:
