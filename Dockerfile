@@ -123,7 +123,7 @@ RUN set -eux; \
     tar -xJf /tmp/nim.tar.xz -C /opt; \
     rm /tmp/nim.tar.xz; \
     ln -sf /opt/nim-2.0.8/bin/nim /usr/local/bin/nim; \
-    curl -fL https://github.com/gleam-lang/gleam/releases/download/v1.5.1/gleam-v1.5.1-x86_64-unknown-linux-musl.tar.gz -o /tmp/gleam.tar.gz; \
+    curl -fL https://github.com/gleam-lang/gleam/releases/download/v1.14.0/gleam-v1.14.0-x86_64-unknown-linux-musl.tar.gz -o /tmp/gleam.tar.gz; \
     tar -xzf /tmp/gleam.tar.gz -C /usr/local/bin; \
     rm /tmp/gleam.tar.gz; \
     chmod +x /usr/local/bin/gleam
