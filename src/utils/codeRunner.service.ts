@@ -161,9 +161,6 @@ export class CodeRunnerService {
       case 'dart':
         runCmd = 'echo $CODE_B64 | base64 -d > main.dart && dart run main.dart';
         break;
-      case 'r':
-        runCmd = 'echo $CODE_B64 | base64 -d > main.R && Rscript main.R';
-        break;
       case 'perl':
         runCmd = 'echo $CODE_B64 | base64 -d > main.pl && perl main.pl';
         break;
@@ -172,9 +169,6 @@ export class CodeRunnerService {
         break;
       case 'scala':
         runCmd = 'echo $CODE_B64 | base64 -d > main.scala && (scalac -d . main.scala && scala -cp . Main || scala -nc main.scala)';
-        break;
-      case 'julia':
-        runCmd = 'echo $CODE_B64 | base64 -d > main.jl && julia main.jl';
         break;
       case 'zig':
         runCmd = 'echo $CODE_B64 | base64 -d > main.zig && zig run main.zig';
@@ -217,6 +211,42 @@ export class CodeRunnerService {
         break;
       case 'prolog':
         runCmd = 'echo $CODE_B64 | base64 -d > main.pl && swipl -q -f main.pl -g main -t halt';
+        break;
+      case 'd':
+        runCmd = 'echo $CODE_B64 | base64 -d > main.d && ldc2 main.d -of=main.out && ./main.out';
+        break;
+      case 'gleam':
+        runCmd = 'gleam new app --skip-git >/dev/null 2>&1 && echo $CODE_B64 | base64 -d > app/src/app.gleam && cd app && gleam run';
+        break;
+      case 'vala':
+        runCmd = 'echo $CODE_B64 | base64 -d > main.vala && valac main.vala -o main.out && ./main.out';
+        break;
+      case 'cobol':
+        runCmd = 'echo $CODE_B64 | base64 -d > main.cob && cobc -x -free main.cob -o main.out && ./main.out';
+        break;
+      case 'guile':
+        runCmd = 'echo $CODE_B64 | base64 -d > main.scm && guile --no-auto-compile main.scm';
+        break;
+      case 'lisp':
+        runCmd = 'echo $CODE_B64 | base64 -d > main.lisp && sbcl --script main.lisp';
+        break;
+      case 'forth':
+        runCmd = 'echo $CODE_B64 | base64 -d > main.fs && gforth main.fs -e bye';
+        break;
+      case 'powershell':
+        runCmd = 'echo $CODE_B64 | base64 -d > script.ps1 && pwsh -NoProfile -NonInteractive -File script.ps1';
+        break;
+      case 'zsh':
+        runCmd = 'echo $CODE_B64 | base64 -d > script.zsh && zsh script.zsh';
+        break;
+      case 'fish':
+        runCmd = 'echo $CODE_B64 | base64 -d > script.fish && fish script.fish';
+        break;
+      case 'octave':
+        runCmd = 'echo $CODE_B64 | base64 -d > main.m && octave --no-gui --quiet main.m';
+        break;
+      case 'html':
+        runCmd = 'echo $CODE_B64 | base64 -d > index.html && cat index.html';
         break;
       default:
         return { stdout: '', stderr: `Unsupported language in Docker: ${lang}` };
@@ -496,16 +526,6 @@ export class CodeRunnerService {
           return { stdout: run.stdout, stderr: run.stderr };
         }
 
-        case 'r': {
-          const srcPath = path.join(runDir, 'main.R');
-          fs.writeFileSync(srcPath, code);
-          const rCmd = compilerExists('Rscript') ? 'Rscript' : 'R';
-
-          const run = await executeProcess(rCmd, ['main.R'], runDir, input, 15000);
-          if (run.timedOut) return { stdout: '', stderr: '⏱  Execution Timed Out (15s)' };
-          return { stdout: run.stdout, stderr: run.stderr };
-        }
-
         case 'perl': {
           const srcPath = path.join(runDir, 'main.pl');
           fs.writeFileSync(srcPath, code);
@@ -530,15 +550,6 @@ export class CodeRunnerService {
 
           const run = await executeProcess('scala', ['-nc', '-J-Xmx384m', '-J-XX:+TieredCompilation', '-J-XX:TieredStopAtLevel=1', 'main.scala'], runDir, input, 45000);
           if (run.timedOut) return { stdout: '', stderr: '⏱  Execution Timed Out (45s)' };
-          return { stdout: run.stdout, stderr: run.stderr };
-        }
-
-        case 'julia': {
-          const srcPath = path.join(runDir, 'main.jl');
-          fs.writeFileSync(srcPath, code);
-
-          const run = await executeProcess('julia', ['main.jl'], runDir, input, 15000);
-          if (run.timedOut) return { stdout: '', stderr: '⏱  Execution Timed Out (15s)' };
           return { stdout: run.stdout, stderr: run.stderr };
         }
 
@@ -663,6 +674,108 @@ export class CodeRunnerService {
           const run = await executeProcess('swipl', ['-q', '-f', 'main.pl', '-g', 'main', '-t', 'halt'], runDir, input, 15000);
           if (run.timedOut) return { stdout: '', stderr: '⏱  Execution Timed Out (15s)' };
           return { stdout: run.stdout, stderr: run.stderr };
+        }
+
+        case 'd': {
+          const srcPath = path.join(runDir, 'main.d');
+          const outPath = path.join(runDir, 'main.out');
+          fs.writeFileSync(srcPath, code);
+          const comp = await executeProcess('ldc2', [srcPath, `-of=${outPath}`], runDir, '', 15000);
+          if (comp.timedOut) return { stdout: '', stderr: '⏱  Compilation Timed Out (15s)' };
+          if (comp.code !== 0) return { stdout: comp.stdout, stderr: comp.stderr };
+          const run = await executeProcess(outPath, [], runDir, input, 15000);
+          if (run.timedOut) return { stdout: '', stderr: '⏱  Execution Timed Out (15s)' };
+          return { stdout: run.stdout, stderr: run.stderr };
+        }
+
+        case 'gleam': {
+          const run = await executeProcess('sh', ['-c', 'gleam new app --skip-git >/dev/null 2>&1 && cat > app/src/app.gleam && cd app && gleam run'], runDir, code, 30000);
+          if (run.timedOut) return { stdout: '', stderr: '⏱  Execution Timed Out (30s)' };
+          return { stdout: run.stdout, stderr: run.stderr };
+        }
+
+        case 'vala': {
+          const srcPath = path.join(runDir, 'main.vala');
+          const outPath = path.join(runDir, 'main.out');
+          fs.writeFileSync(srcPath, code);
+          const comp = await executeProcess('valac', [srcPath, '-o', outPath], runDir, '', 15000);
+          if (comp.timedOut) return { stdout: '', stderr: '⏱  Compilation Timed Out (15s)' };
+          if (comp.code !== 0) return { stdout: comp.stdout, stderr: comp.stderr };
+          const run = await executeProcess(outPath, [], runDir, input, 15000);
+          if (run.timedOut) return { stdout: '', stderr: '⏱  Execution Timed Out (15s)' };
+          return { stdout: run.stdout, stderr: run.stderr };
+        }
+
+        case 'cobol': {
+          const srcPath = path.join(runDir, 'main.cob');
+          const outPath = path.join(runDir, 'main.out');
+          fs.writeFileSync(srcPath, code);
+          const comp = await executeProcess('cobc', ['-x', '-free', srcPath, '-o', outPath], runDir, '', 15000);
+          if (comp.timedOut) return { stdout: '', stderr: '⏱  Compilation Timed Out (15s)' };
+          if (comp.code !== 0) return { stdout: comp.stdout, stderr: comp.stderr };
+          const run = await executeProcess(outPath, [], runDir, input, 15000);
+          if (run.timedOut) return { stdout: '', stderr: '⏱  Execution Timed Out (15s)' };
+          return { stdout: run.stdout, stderr: run.stderr };
+        }
+
+        case 'guile': {
+          const srcPath = path.join(runDir, 'main.scm');
+          fs.writeFileSync(srcPath, code);
+          const run = await executeProcess('guile', ['--no-auto-compile', 'main.scm'], runDir, input, 15000);
+          if (run.timedOut) return { stdout: '', stderr: '⏱  Execution Timed Out (15s)' };
+          return { stdout: run.stdout, stderr: run.stderr };
+        }
+
+        case 'lisp': {
+          const srcPath = path.join(runDir, 'main.lisp');
+          fs.writeFileSync(srcPath, code);
+          const run = await executeProcess('sbcl', ['--script', 'main.lisp'], runDir, input, 15000);
+          if (run.timedOut) return { stdout: '', stderr: '⏱  Execution Timed Out (15s)' };
+          return { stdout: run.stdout, stderr: run.stderr };
+        }
+
+        case 'forth': {
+          const srcPath = path.join(runDir, 'main.fs');
+          fs.writeFileSync(srcPath, code);
+          const run = await executeProcess('gforth', ['main.fs', '-e', 'bye'], runDir, input, 15000);
+          if (run.timedOut) return { stdout: '', stderr: '⏱  Execution Timed Out (15s)' };
+          return { stdout: run.stdout, stderr: run.stderr };
+        }
+
+        case 'powershell': {
+          const srcPath = path.join(runDir, 'script.ps1');
+          fs.writeFileSync(srcPath, code);
+          const run = await executeProcess('pwsh', ['-NoProfile', '-NonInteractive', '-File', 'script.ps1'], runDir, input, 15000);
+          if (run.timedOut) return { stdout: '', stderr: '⏱  Execution Timed Out (15s)' };
+          return { stdout: run.stdout, stderr: run.stderr };
+        }
+
+        case 'zsh': {
+          const srcPath = path.join(runDir, 'script.zsh');
+          fs.writeFileSync(srcPath, code);
+          const run = await executeProcess('zsh', ['script.zsh'], runDir, input, 15000);
+          if (run.timedOut) return { stdout: '', stderr: '⏱  Execution Timed Out (15s)' };
+          return { stdout: run.stdout, stderr: run.stderr };
+        }
+
+        case 'fish': {
+          const srcPath = path.join(runDir, 'script.fish');
+          fs.writeFileSync(srcPath, code);
+          const run = await executeProcess('fish', ['script.fish'], runDir, input, 15000);
+          if (run.timedOut) return { stdout: '', stderr: '⏱  Execution Timed Out (15s)' };
+          return { stdout: run.stdout, stderr: run.stderr };
+        }
+
+        case 'octave': {
+          const srcPath = path.join(runDir, 'main.m');
+          fs.writeFileSync(srcPath, code);
+          const run = await executeProcess('octave', ['--no-gui', '--quiet', 'main.m'], runDir, input, 20000);
+          if (run.timedOut) return { stdout: '', stderr: '⏱  Execution Timed Out (20s)' };
+          return { stdout: run.stdout, stderr: run.stderr };
+        }
+
+        case 'html': {
+          return { stdout: code, stderr: '' };
         }
 
         default:

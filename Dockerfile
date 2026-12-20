@@ -87,7 +87,17 @@ RUN set -eux; \
         pkg-config \
         libpcre2-dev \
         libevent-dev \
-        libgc-dev; \
+        libgc-dev \
+        ldc \
+        valac \
+        gnucobol \
+        guile-3.0 \
+        sbcl \
+        gforth \
+        powershell \
+        zsh \
+        fish \
+        octave; \
     apt-get clean; \
     rm -rf /var/lib/apt/lists/*
 
@@ -112,7 +122,11 @@ RUN set -eux; \
     curl -fsSL https://nim-lang.org/download/nim-2.0.8-linux_x64.tar.xz -o /tmp/nim.tar.xz; \
     tar -xJf /tmp/nim.tar.xz -C /opt; \
     rm /tmp/nim.tar.xz; \
-    ln -sf /opt/nim-2.0.8/bin/nim /usr/local/bin/nim
+    ln -sf /opt/nim-2.0.8/bin/nim /usr/local/bin/nim; \
+    curl -fL https://github.com/gleam-lang/gleam/releases/download/v1.5.1/gleam-v1.5.1-x86_64-unknown-linux-musl.tar.gz -o /tmp/gleam.tar.gz; \
+    tar -xzf /tmp/gleam.tar.gz -C /usr/local/bin; \
+    rm /tmp/gleam.tar.gz; \
+    chmod +x /usr/local/bin/gleam
 
 # Install official patched Ruby 3.3.14 from source
 RUN set -eux; \

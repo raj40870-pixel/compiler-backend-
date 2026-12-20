@@ -291,6 +291,42 @@ export function handleWsConnection(ws: WebSocket) {
             case 'prolog':
               runCmd = 'echo $CODE_B64 | base64 -d > main.pl && swipl -q -f main.pl -g main -t halt';
               break;
+            case 'd':
+              runCmd = 'echo $CODE_B64 | base64 -d > main.d && ldc2 main.d -of=main.out && ./main.out';
+              break;
+            case 'gleam':
+              runCmd = 'gleam new app --skip-git >/dev/null 2>&1 && echo $CODE_B64 | base64 -d > app/src/app.gleam && cd app && gleam run';
+              break;
+            case 'vala':
+              runCmd = 'echo $CODE_B64 | base64 -d > main.vala && valac main.vala -o main.out && ./main.out';
+              break;
+            case 'cobol':
+              runCmd = 'echo $CODE_B64 | base64 -d > main.cob && cobc -x -free main.cob -o main.out && ./main.out';
+              break;
+            case 'guile':
+              runCmd = 'echo $CODE_B64 | base64 -d > main.scm && guile --no-auto-compile main.scm';
+              break;
+            case 'lisp':
+              runCmd = 'echo $CODE_B64 | base64 -d > main.lisp && sbcl --script main.lisp';
+              break;
+            case 'forth':
+              runCmd = 'echo $CODE_B64 | base64 -d > main.fs && gforth main.fs -e bye';
+              break;
+            case 'powershell':
+              runCmd = 'echo $CODE_B64 | base64 -d > script.ps1 && pwsh -NoProfile -NonInteractive -File script.ps1';
+              break;
+            case 'zsh':
+              runCmd = 'echo $CODE_B64 | base64 -d > script.zsh && zsh script.zsh';
+              break;
+            case 'fish':
+              runCmd = 'echo $CODE_B64 | base64 -d > script.fish && fish script.fish';
+              break;
+            case 'octave':
+              runCmd = 'echo $CODE_B64 | base64 -d > main.m && octave --no-gui --quiet main.m';
+              break;
+            case 'html':
+              runCmd = 'echo $CODE_B64 | base64 -d > index.html && cat index.html';
+              break;
             default:
               send('stderr', `Unsupported language: ${language}\r\n`);
               send('exit', 1);
@@ -677,6 +713,104 @@ export function handleWsConnection(ws: WebSocket) {
             const src = path.join(runDir, 'main.pl');
             fs.writeFileSync(src, code);
             startProcess('swipl', ['-q', '-f', 'main.pl', '-g', 'main', '-t', 'halt'], runDir);
+            break;
+          }
+
+          case 'd': {
+            if (!compilerExists('ldc2')) { notInstalled('D', 'Install ldc'); return; }
+            const src = path.join(runDir, 'main.d');
+            const out = path.join(runDir, 'main.out');
+            fs.writeFileSync(src, code);
+            startProcess('sh', ['-c', `ldc2 "${src}" -of="${out}" && "${out}"`], runDir);
+            break;
+          }
+
+          case 'gleam': {
+            if (!compilerExists('gleam')) { notInstalled('Gleam', 'Install gleam'); return; }
+            const src = path.join(runDir, 'app.gleam');
+            fs.writeFileSync(src, code);
+            startProcess('sh', ['-c', `gleam new app --skip-git >/dev/null 2>&1 && cp "${src}" app/src/app.gleam && cd app && gleam run`], runDir);
+            break;
+          }
+
+          case 'vala': {
+            if (!compilerExists('valac')) { notInstalled('Vala', 'Install valac'); return; }
+            const src = path.join(runDir, 'main.vala');
+            const out = path.join(runDir, 'main.out');
+            fs.writeFileSync(src, code);
+            startProcess('sh', ['-c', `valac "${src}" -o "${out}" && "${out}"`], runDir);
+            break;
+          }
+
+          case 'cobol': {
+            if (!compilerExists('cobc')) { notInstalled('COBOL', 'Install gnucobol'); return; }
+            const src = path.join(runDir, 'main.cob');
+            const out = path.join(runDir, 'main.out');
+            fs.writeFileSync(src, code);
+            startProcess('sh', ['-c', `cobc -x -free "${src}" -o "${out}" && "${out}"`], runDir);
+            break;
+          }
+
+          case 'guile': {
+            if (!compilerExists('guile')) { notInstalled('Scheme (Guile)', 'Install guile-3.0'); return; }
+            const src = path.join(runDir, 'main.scm');
+            fs.writeFileSync(src, code);
+            startProcess('guile', ['--no-auto-compile', 'main.scm'], runDir);
+            break;
+          }
+
+          case 'lisp': {
+            if (!compilerExists('sbcl')) { notInstalled('Common Lisp', 'Install sbcl'); return; }
+            const src = path.join(runDir, 'main.lisp');
+            fs.writeFileSync(src, code);
+            startProcess('sbcl', ['--script', 'main.lisp'], runDir);
+            break;
+          }
+
+          case 'forth': {
+            if (!compilerExists('gforth')) { notInstalled('Forth', 'Install gforth'); return; }
+            const src = path.join(runDir, 'main.fs');
+            fs.writeFileSync(src, code);
+            startProcess('gforth', ['main.fs', '-e', 'bye'], runDir);
+            break;
+          }
+
+          case 'powershell': {
+            if (!compilerExists('pwsh')) { notInstalled('PowerShell', 'Install powershell'); return; }
+            const src = path.join(runDir, 'script.ps1');
+            fs.writeFileSync(src, code);
+            startProcess('pwsh', ['-NoProfile', '-NonInteractive', '-File', 'script.ps1'], runDir);
+            break;
+          }
+
+          case 'zsh': {
+            if (!compilerExists('zsh')) { notInstalled('Zsh', 'Install zsh'); return; }
+            const src = path.join(runDir, 'script.zsh');
+            fs.writeFileSync(src, code);
+            startProcess('zsh', ['script.zsh'], runDir);
+            break;
+          }
+
+          case 'fish': {
+            if (!compilerExists('fish')) { notInstalled('Fish Shell', 'Install fish'); return; }
+            const src = path.join(runDir, 'script.fish');
+            fs.writeFileSync(src, code);
+            startProcess('fish', ['script.fish'], runDir);
+            break;
+          }
+
+          case 'octave': {
+            if (!compilerExists('octave')) { notInstalled('GNU Octave', 'Install octave'); return; }
+            const src = path.join(runDir, 'main.m');
+            fs.writeFileSync(src, code);
+            startProcess('octave', ['--no-gui', '--quiet', 'main.m'], runDir);
+            break;
+          }
+
+          case 'html': {
+            send('stdout', code + '\r\n');
+            send('exit', 0);
+            cleanup();
             break;
           }
 
