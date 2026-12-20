@@ -295,7 +295,7 @@ export function handleWsConnection(ws: WebSocket) {
               runCmd = 'echo $CODE_B64 | base64 -d > main.d && ldc2 main.d -of=main.out && ./main.out';
               break;
             case 'gleam':
-              runCmd = 'gleam new app --skip-git >/dev/null 2>&1 && echo $CODE_B64 | base64 -d > app/src/app.gleam && cd app && gleam run';
+              runCmd = 'gleam new app --skip-git >/dev/null 2>&1 && echo $CODE_B64 | base64 -d > app/src/app.gleam && cd app && gleam run --target javascript';
               break;
             case 'vala':
               runCmd = 'echo $CODE_B64 | base64 -d > main.vala && valac main.vala -o main.out && ./main.out';
@@ -729,7 +729,7 @@ export function handleWsConnection(ws: WebSocket) {
             if (!compilerExists('gleam')) { notInstalled('Gleam', 'Install gleam'); return; }
             const src = path.join(runDir, 'app.gleam');
             fs.writeFileSync(src, code);
-            startProcess('sh', ['-c', `gleam new app --skip-git >/dev/null 2>&1 && cp "${src}" app/src/app.gleam && cd app && gleam run`], runDir);
+            startProcess('sh', ['-c', `gleam new app --skip-git >/dev/null 2>&1 && cp "${src}" app/src/app.gleam && cd app && gleam run --target javascript`], runDir);
             break;
           }
 

@@ -216,7 +216,7 @@ export class CodeRunnerService {
         runCmd = 'echo $CODE_B64 | base64 -d > main.d && ldc2 main.d -of=main.out && ./main.out';
         break;
       case 'gleam':
-        runCmd = 'gleam new app --skip-git >/dev/null 2>&1 && echo $CODE_B64 | base64 -d > app/src/app.gleam && cd app && gleam run';
+        runCmd = 'gleam new app --skip-git >/dev/null 2>&1 && echo $CODE_B64 | base64 -d > app/src/app.gleam && cd app && gleam run --target javascript';
         break;
       case 'vala':
         runCmd = 'echo $CODE_B64 | base64 -d > main.vala && valac main.vala -o main.out && ./main.out';
@@ -689,7 +689,7 @@ export class CodeRunnerService {
         }
 
         case 'gleam': {
-          const run = await executeProcess('sh', ['-c', 'gleam new app --skip-git >/dev/null 2>&1 && cat > app/src/app.gleam && cd app && gleam run'], runDir, code, 30000);
+          const run = await executeProcess('sh', ['-c', 'gleam new app --skip-git >/dev/null 2>&1 && cat > app/src/app.gleam && cd app && gleam run --target javascript'], runDir, code, 30000);
           if (run.timedOut) return { stdout: '', stderr: '⏱  Execution Timed Out (30s)' };
           return { stdout: run.stdout, stderr: run.stderr };
         }
